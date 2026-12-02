@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
-import { SessionProvider } from 'next-auth/react';
+import ClientProvider from '@/components/client-provider';
+import { ModeToggle } from '@/components/mode-toggle';
+import { ThemeProvider } from '@/components/theme-provider';
 
 const geistSans = Geist({
     variable: '--font-geist-sans',
@@ -23,10 +25,23 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <html
             lang="en"
             className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+            suppressHydrationWarning
         >
-            <SessionProvider>
-                <body className="min-h-full flex flex-col">{children}</body>
-            </SessionProvider>
+            <ClientProvider>
+                <body className="min-h-full flex flex-col">
+                    <ThemeProvider
+                        attribute="class"
+                        defaultTheme="system"
+                        enableSystem
+                        disableTransitionOnChange
+                    >
+                        <div className="fixed h-screen w-screen select-none cursor-events-none flex justify-end items-start p-5">
+                            <ModeToggle />
+                        </div>
+                        {children}
+                    </ThemeProvider>
+                </body>
+            </ClientProvider>
         </html>
     );
 }
