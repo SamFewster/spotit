@@ -35,10 +35,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
                         enableSystem
                         disableTransitionOnChange
                     >
-                        <div className="fixed h-screen w-screen select-none cursor-events-none flex justify-end items-start p-5">
+                        {children}
+                        <div className="fixed h-screen w-screen select-none cursor-events-non pointer-events-none flex justify-end items-start p-5 z-0">
                             <ModeToggle />
                         </div>
-                        {children}
                     </ThemeProvider>
                 </body>
             </ClientProvider>
