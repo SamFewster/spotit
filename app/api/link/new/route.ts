@@ -16,5 +16,5 @@ export async function GET() {
         },
     });
 
-    return NextResponse.json({ link });
+    return NextResponse.json({ ...link });
 }

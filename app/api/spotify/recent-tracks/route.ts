@@ -1,4 +1,5 @@
 import { authOptions } from '@/lib/auth';
+import axios from 'axios';
 import { getServerSession } from 'next-auth';
 import { NextResponse } from 'next/server';
 
@@ -9,21 +10,26 @@ export async function GET() {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 501 });
     }
 
-    const response = await fetch(
+    const request = await axios.get(
         'https://api.spotify.com/v1/me/player/recently-played?limit=50',
         {
             headers: {
                 Authorization: `Bearer ${(session as any).accessToken}`,
             },
-            cache: 'no-store',
         }
     );
 
-    if (!response.ok)
-        return NextResponse.json(
-            { error: 'Failed to fetch Spotify history' },
-            { status: response.status }
-        );
+    const tracks = request.data.items.map((item: any) => ({
+        id: item.track.id,
+        name: item.track.name,
+        artists: item.track.artists
+            .map((artist: any) => artist.name)
+            .join(', '),
+        album: item.track.album.name,
+        playedAt: item.played_at,
+        image: item.track.album.images?.[0]?.url ?? null,
+        url: item.track.external_urls.spotify,
+    }));
 
-    return NextResponse.json((await response.json()).items);
+    return NextResponse.json(tracks);
 }
